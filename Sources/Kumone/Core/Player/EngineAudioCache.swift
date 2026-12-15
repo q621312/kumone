@@ -461,7 +461,7 @@ actor EngineAudioCache {
         scheduledPurge = nil
         guard purgeTemporaryFiles(olderThan: Self.temporaryGrace) else { return }
         scheduledPurge = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.temporaryGrace + 1))
+            try? await Task.sleep(nanoseconds: UInt64((Self.temporaryGrace + 1) * 1_000_000_000))
             guard !Task.isCancelled else { return }
             await self?.runScheduledPurge()
         }
