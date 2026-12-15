@@ -43,6 +43,10 @@ targets:
     dependencies:
       - package: KumoneIOSPackage
         product: KumoneIOSFeature
+      # App Intents first shipped in iOS 16. Weak-link the framework so the
+      # same binary can launch on iOS 15, where AppIntents.framework is absent.
+      - sdk: AppIntents.framework
+        weak: true
     settings:
       base:
         # CODE_SIGN_ENTITLEMENTS is deliberately NOT set here. Target-level build
