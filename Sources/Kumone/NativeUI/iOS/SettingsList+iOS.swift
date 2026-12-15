@@ -485,16 +485,22 @@ final class SettingsMenuCell: UICollectionViewListCell {
         content.textProperties.color = row.isEnabled ? .label : .secondaryLabel
         contentConfiguration = content
 
-        var configuration = UIButton.Configuration.plain()
-        configuration.title = value
-        configuration.image = UIImage(systemName: "chevron.up.chevron.down",
-                                      withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold))
-        configuration.imagePlacement = .trailing
-        configuration.imagePadding = 5
-        configuration.baseForegroundColor = .secondaryLabel
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 0)
-        configuration.titleLineBreakMode = .byTruncatingTail
-        button.configuration = configuration
+        // Avoid UIButton.Configuration on the iOS 15 settings screen.
+        // On iOS 15.8.x its configuration background provider can throw
+        // during UIButton layout; use the equivalent legacy UIButton API.
+        button.setTitle(value, for: .normal)
+        button.setTitleColor(.secondaryLabel, for: .normal)
+        button.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        button.titleLabel?.lineBreakMode = .byTruncatingTail
+        button.setImage(
+            UIImage(systemName: "chevron.up.chevron.down",
+                    withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)),
+            for: .normal
+        )
+        button.tintColor = .secondaryLabel
+        button.semanticContentAttribute = .forceRightToLeft
+        button.contentEdgeInsets = UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 0)
+        button.imageEdgeInsets = UIEdgeInsets(top: 0, left: 5, bottom: 0, right: -5)
         button.isEnabled = row.isEnabled
         button.menu = UIMenu(children: options.map { option in
             UIAction(title: option.title, state: option.isSelected ? .on : .off) { _ in option.action() }
