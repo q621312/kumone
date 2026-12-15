@@ -64,28 +64,44 @@ struct ParsedLyrics: Hashable {
 }
 
 enum LyricsParser {
+    // Foundation regular expressions are available on iOS 15; Swift Regex
+    // literals and their match-output APIs require iOS 16.
+    private static let lrcTimeTag = try! NSRegularExpression(
+        pattern: #"\[(\d+):(\d+)(?:[.:](\d+))?\]"#
+    )
+    private static let yrcLineTag = try! NSRegularExpression(
+        pattern: #"^\[(\d+),(\d+)\]"#
+    )
+    private static let yrcWordTag = try! NSRegularExpression(
+        pattern: #"\((\d+),(\d+),\d+\)([^(]*)"#
+    )
+
     /// Parses an LRC body into (time, text) pairs. Handles multiple timestamps
     /// per line and both `.` / `:` millisecond separators.
     static func parseLRC(_ lrc: String) -> [(time: TimeInterval, text: String)] {
         var result: [(TimeInterval, String)] = []
-        let timeTag = #/\[(\d+):(\d+)(?:[.:](\d+))?\]/#
-
         for rawLine in lrc.components(separatedBy: .newlines) {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
             guard !line.isEmpty else { continue }
-            let matches = line.matches(of: timeTag)
-            guard !matches.isEmpty else { continue }
-            guard let lastMatch = matches.last else { continue }
-            let content = String(line[lastMatch.range.upperBound...])
+            let searchRange = NSRange(line.startIndex..., in: line)
+            let matches = lrcTimeTag.matches(in: line, range: searchRange)
+            guard let lastMatch = matches.last,
+                  let lastRange = Range(lastMatch.range, in: line) else { continue }
+            let content = String(line[lastRange.upperBound...])
                 .trimmingCharacters(in: .whitespaces)
             for match in matches {
-                let min = Double(match.output.1) ?? 0
-                let sec = Double(match.output.2) ?? 0
-                var frac = 0.0
-                if let msStr = match.output.3, let ms = Double(msStr) {
-                    frac = ms / pow(10, Double(msStr.count))
+                guard let minuteRange = Range(match.range(at: 1), in: line),
+                      let secondRange = Range(match.range(at: 2), in: line) else { continue }
+                let minutes = Double(line[minuteRange]) ?? 0
+                let seconds = Double(line[secondRange]) ?? 0
+                var fraction = 0.0
+                if let fractionRange = Range(match.range(at: 3), in: line) {
+                    let fractionText = String(line[fractionRange])
+                    if let value = Double(fractionText) {
+                        fraction = value / pow(10, Double(fractionText.count))
+                    }
                 }
-                result.append((min * 60 + sec + frac, content))
+                result.append((minutes * 60 + seconds + fraction, content))
             }
         }
         return result.sorted { $0.0 < $1.0 }
@@ -97,25 +113,29 @@ enum LyricsParser {
     /// skipped. A blank token — the gap between two words — rides on the word
     /// before it, so the words' text joined is the line's text.
     static func parseYRC(_ yrc: String) -> [LyricLine] {
-        let lineTag = #/^\[(\d+),(\d+)\]/#
-        let wordTag = #/\((\d+),(\d+),\d+\)([^(]*)/#
         var lines: [LyricLine] = []
         for raw in yrc.components(separatedBy: .newlines) {
             let line = raw.trimmingCharacters(in: .whitespaces)
-            guard let head = line.firstMatch(of: lineTag) else { continue }
-            let lineStart = (Double(head.output.1) ?? 0) / 1000
-            let lineDuration = (Double(head.output.2) ?? 0) / 1000
+            let searchRange = NSRange(line.startIndex..., in: line)
+            guard let head = yrcLineTag.firstMatch(in: line, range: searchRange),
+                  let startRange = Range(head.range(at: 1), in: line),
+                  let durationRange = Range(head.range(at: 2), in: line) else { continue }
+            let lineStart = (Double(line[startRange]) ?? 0) / 1000
+            let lineDuration = (Double(line[durationRange]) ?? 0) / 1000
             var words: [LyricWord] = []
-            for w in line.matches(of: wordTag) {
-                let piece = String(w.output.3)
+            for match in yrcWordTag.matches(in: line, range: searchRange) {
+                guard let startRange = Range(match.range(at: 1), in: line),
+                      let durationRange = Range(match.range(at: 2), in: line),
+                      let pieceRange = Range(match.range(at: 3), in: line) else { continue }
+                let piece = String(line[pieceRange])
                 if piece.allSatisfy(\.isWhitespace) {
                     if let last = words.indices.last {
                         words[last] = words[last].replacingText(words[last].text + piece)
                     }
                     continue
                 }
-                let start = (Double(w.output.1) ?? 0) / 1000
-                let duration = (Double(w.output.2) ?? 0) / 1000
+                let start = (Double(line[startRange]) ?? 0) / 1000
+                let duration = (Double(line[durationRange]) ?? 0) / 1000
                 words.append(LyricWord(text: piece, start: start, duration: duration))
             }
             if let first = words.indices.first {

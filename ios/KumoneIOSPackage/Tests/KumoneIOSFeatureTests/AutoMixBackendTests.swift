@@ -110,9 +110,9 @@ private let audioOutputRenders = Task.detached { () -> Bool in
     engine.prepare()
     guard (try? engine.start()) != nil else { return false }
     defer { engine.stop() }
-    try? await Task.sleep(for: .milliseconds(300))
+    try? await Task.sleep(nanoseconds: 300_000_000)
     guard let start = engine.outputNode.lastRenderTime, start.isSampleTimeValid else { return false }
-    try? await Task.sleep(for: .seconds(1))
+    try? await Task.sleep(nanoseconds: 1_000_000_000)
     guard let end = engine.outputNode.lastRenderTime, end.isSampleTimeValid else { return false }
     return Double(end.sampleTime - start.sampleTime) / start.sampleRate > 0.5
 }
@@ -124,7 +124,7 @@ private func waitUntil(timeout: TimeInterval, _ condition: () -> Bool) async -> 
     let deadline = Date().addingTimeInterval(timeout)
     while Date() < deadline {
         if condition() { return true }
-        try? await Task.sleep(for: .milliseconds(50))
+        try? await Task.sleep(nanoseconds: 50_000_000)
     }
     return condition()
 }
@@ -168,7 +168,7 @@ struct AutoMixBackendIOSTests {
         #expect(await waitUntil(timeout: 5) { host.completed == 1 })
         // The incoming deck is the one playing now.
         let early = backend.position ?? -1
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(nanoseconds: 1_000_000_000)
         let late = backend.position ?? -1
         #expect(late > early + 0.5, "the second song plays on (\(early) → \(late))")
         #expect(host.ticks > 0)
@@ -216,7 +216,7 @@ struct AutoMixBackendIOSTests {
                                source: .init(location: .file(a), key: nil, durationHint: 60),
                                resumeAt: 10)
         #expect(await waitUntil(timeout: 5) { backend.pendingTrack?.id == 2 })
-        try await Task.sleep(for: .milliseconds(500))
+        try await Task.sleep(nanoseconds: 500_000_000)
         #expect(backend.handOverNow())
         #expect(await waitUntil(timeout: 5) { host.handedOver.count == 1 })
         #expect(host.finished == 0)
@@ -254,9 +254,9 @@ struct AutoMixBackendIOSTests {
                                resumeAt: 20)
         #expect(await waitUntil(timeout: 5) { (backend.position ?? 0) > 20.5 })
         backend.interruptionBegan()
-        try await Task.sleep(for: .milliseconds(600))
+        try await Task.sleep(nanoseconds: 600_000_000)
         let held = backend.position ?? -1
-        try await Task.sleep(for: .milliseconds(600))
+        try await Task.sleep(nanoseconds: 600_000_000)
         #expect(abs((backend.position ?? -1) - held) < 0.05, "paused through the interruption")
         backend.resume(from: held)
         #expect(await waitUntil(timeout: 5) { (backend.position ?? 0) > held + 0.5 })
@@ -439,7 +439,7 @@ struct AutoMixBackendPipelineTests {
         // A queue edit mid-overlap must not prepare onto the sounding deck.
         host.next = try Tones.track(id: 3, name: "C", seconds: 160)
         backend.schedulePrefetch()
-        try await Task.sleep(for: .milliseconds(100))
+        try await Task.sleep(nanoseconds: 100_000_000)
         #expect(!host.prepared.contains(3))
 
         engine.emit(.transitionCompleted(from: .a, to: .b))
@@ -480,7 +480,7 @@ struct AutoMixBackendPipelineTests {
         #expect(engine.loaded[.b] == c)
         // Unchanged target: idempotent.
         backend.schedulePrefetch()
-        try await Task.sleep(for: .milliseconds(100))
+        try await Task.sleep(nanoseconds: 100_000_000)
         #expect(host.prepared == [2, 3])
     }
 
@@ -492,7 +492,7 @@ struct AutoMixBackendPipelineTests {
         host.next = try Tones.track(id: 2, name: "B", seconds: 180)
         _ = try await loadA(backend)
         #expect(await waitUntil(timeout: 2) { host.prepared == [2] })
-        try await Task.sleep(for: .milliseconds(100))
+        try await Task.sleep(nanoseconds: 100_000_000)
         #expect(engine.scheduled.isEmpty)
         host.mayHandOver = true
         backend.handOverPermissionDidChange()
@@ -548,7 +548,7 @@ struct AutoMixBackendPipelineTests {
         #expect(!backend.isLoaded)
         // A stale event from the stopped deck is ignored.
         engine.emit(.deckFinished(.a))
-        try await Task.sleep(for: .milliseconds(100))
+        try await Task.sleep(nanoseconds: 100_000_000)
         #expect(host.finished == 0)
     }
 

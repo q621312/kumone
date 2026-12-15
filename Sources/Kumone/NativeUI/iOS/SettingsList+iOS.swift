@@ -447,7 +447,15 @@ final class SettingsToggleCell: UICollectionViewListCell {
             .customView(configuration: .init(customView: toggle, placement: .trailing(), reservedLayoutWidth: .actual)),
         ]
         if let tap = row.tapAction {
-            accessories.insert(.detail(displayed: .always, actionHandler: tap), at: 0)
+            // UICellAccessory.detail(actionHandler:) requires iOS 15.4.
+            // A native info button provides the same action on iOS 15.0–15.3.
+            let infoButton = UIButton(type: .infoLight)
+            infoButton.accessibilityLabel = "More information"
+            infoButton.addAction(UIAction { _ in tap() }, for: .touchUpInside)
+            accessories.insert(
+                .customView(configuration: .init(customView: infoButton, placement: .leading(), reservedLayoutWidth: .actual)),
+                at: 0
+            )
         }
         if row.reorderable { accessories.append(.reorder(displayed: .always)) }
         self.accessories = accessories
@@ -463,7 +471,7 @@ final class SettingsMenuCell: UICollectionViewListCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
         button.showsMenuAsPrimaryAction = true
-        button.contentHorizontalAlignment = .trailing
+        button.contentHorizontalAlignment = .right
         button.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
     }
 
@@ -477,16 +485,22 @@ final class SettingsMenuCell: UICollectionViewListCell {
         content.textProperties.color = row.isEnabled ? .label : .secondaryLabel
         contentConfiguration = content
 
-        var configuration = UIButton.Configuration.plain()
-        configuration.title = value
-        configuration.image = UIImage(systemName: "chevron.up.chevron.down",
-                                      withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold))
-        configuration.imagePlacement = .trailing
-        configuration.imagePadding = 5
-        configuration.baseForegroundColor = .secondaryLabel
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 0)
-        configuration.titleLineBreakMode = .byTruncatingTail
-        button.configuration = configuration
+        // Avoid UIButton.Configuration on the iOS 15 settings screen.
+        // On iOS 15.8.x its configuration background provider can throw
+        // during UIButton layout; use the equivalent legacy UIButton API.
+        button.setTitle(value, for: .normal)
+        button.setTitleColor(.secondaryLabel, for: .normal)
+        button.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        button.titleLabel?.lineBreakMode = .byTruncatingTail
+        button.setImage(
+            UIImage(systemName: "chevron.up.chevron.down",
+                    withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)),
+            for: .normal
+        )
+        button.tintColor = .secondaryLabel
+        button.semanticContentAttribute = .forceRightToLeft
+        button.contentEdgeInsets = UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 0)
+        button.imageEdgeInsets = UIEdgeInsets(top: 0, left: 5, bottom: 0, right: -5)
         button.isEnabled = row.isEnabled
         button.menu = UIMenu(children: options.map { option in
             UIAction(title: option.title, state: option.isSelected ? .on : .off) { _ in option.action() }
@@ -512,9 +526,8 @@ final class SettingsMenuButtonCell: UICollectionViewListCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
         button.showsMenuAsPrimaryAction = true
-        button.configurationUpdateHandler = { [weak self] button in
-            self?.isHighlighted = button.isHighlighted || button.isSelected
-        }
+        button.addTarget(self, action: #selector(menuButtonTouchDown), for: .touchDown)
+        button.addTarget(self, action: #selector(menuButtonTouchEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         // On the cell itself: setting a content configuration swaps out
         // `contentView`, which would take the button with it.
         addPinnedSubview(button)
@@ -536,6 +549,14 @@ final class SettingsMenuButtonCell: UICollectionViewListCell {
     override func layoutSubviews() {
         super.layoutSubviews()
         bringSubviewToFront(button)
+    }
+
+    @objc private func menuButtonTouchDown() {
+        isHighlighted = true
+    }
+
+    @objc private func menuButtonTouchEnded() {
+        isHighlighted = false
     }
 
     // The button, not the cell (a list cell is an element of its own), is

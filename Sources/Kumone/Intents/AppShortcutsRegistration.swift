@@ -11,6 +11,7 @@ import Foundation
 /// Intents metadata processor only collects App Shortcuts from the app
 /// target; the intents themselves are merged in from this library. So the
 /// library cannot name the provider, and the app hands it over at launch.
+@available(iOS 17.0, macOS 14.0, *)
 @MainActor
 public enum AppShortcutsRegistration {
     private static var observer: AnyCancellable?

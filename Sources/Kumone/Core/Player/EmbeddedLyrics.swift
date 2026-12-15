@@ -61,15 +61,22 @@ struct EmbeddedLyrics: Equatable, Sendable {
     /// each pair is moved to a translation body. Anything else is left as is.
     static func splitBilingual(_ text: String) -> (main: String, translation: String?) {
         let lines = text.components(separatedBy: "\n")
-        let stamp = #/^\s*(\[\d+:\d+(?:[.:]\d+)?\])+/#
+        // Swift Regex APIs require iOS 16; Foundation regex keeps this available on iOS 15.
+        let stamp = try! NSRegularExpression(pattern: #"^\s*(?:\[\d+:\d+(?:[.:]\d+)?\])+"#)
+        func timestampRange(in line: String) -> Range<String.Index>? {
+            let searchRange = NSRange(line.startIndex..., in: line)
+            guard let match = stamp.firstMatch(in: line, range: searchRange),
+                  let range = Range(match.range, in: line) else { return nil }
+            return range
+        }
         var seen: [String: Int] = [:]
         var stamped = 0
         for line in lines {
-            guard let match = line.firstMatch(of: stamp) else { continue }
-            let content = line[match.range.upperBound...].trimmingCharacters(in: .whitespaces)
+            guard let range = timestampRange(in: line) else { continue }
+            let content = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
             guard !content.isEmpty else { continue }
             stamped += 1
-            seen[String(match.output.0).trimmingCharacters(in: .whitespaces), default: 0] += 1
+            seen[String(line[range]).trimmingCharacters(in: .whitespaces), default: 0] += 1
         }
         let pairs = seen.values.filter { $0 == 2 }.count
         guard stamped > 0, pairs * 2 * 10 >= stamped * 6 else { return (text, nil) }
@@ -77,12 +84,12 @@ struct EmbeddedLyrics: Equatable, Sendable {
         var translation: [String] = []
         var counts: [String: Int] = [:]
         for line in lines {
-            guard let match = line.firstMatch(of: stamp) else {
+            guard let range = timestampRange(in: line) else {
                 main.append(line)
                 continue
             }
-            let key = String(match.output.0).trimmingCharacters(in: .whitespaces)
-            let content = line[match.range.upperBound...].trimmingCharacters(in: .whitespaces)
+            let key = String(line[range]).trimmingCharacters(in: .whitespaces)
+            let content = line[range.upperBound...].trimmingCharacters(in: .whitespaces)
             counts[key, default: 0] += 1
             if counts[key] == 2, !content.isEmpty, seen[key] == 2 {
                 translation.append(line)

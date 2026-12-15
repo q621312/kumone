@@ -177,3 +177,21 @@ enum AudioSourceTrackMatcher {
             .joined()
     }
 }
+
+/// Rejects a third-party stream when its advertised media duration is clearly
+/// shorter than the catalog track. This catches preview fragments returned
+/// with an otherwise valid URL, allowing the next provider to be tried.
+enum AudioSourceDurationValidator {
+    static func isLikelyPreview(expectedDurationMS: Int, actualDurationSeconds: Double) -> Bool {
+        guard expectedDurationMS > 0,
+              actualDurationSeconds.isFinite,
+              actualDurationSeconds > 0
+        else { return false }
+
+        let expectedMS = Double(expectedDurationMS)
+        let shortfallMS = expectedMS - actualDurationSeconds * 1_000
+        // Allow ordinary encoding/metadata differences. A source is rejected
+        // only when it is at least 25% and 20 seconds shorter than the track.
+        return shortfallMS >= max(20_000, expectedMS * 0.25)
+    }
+}

@@ -12,12 +12,14 @@ import AppIntents
 // (its predecessor, `AudioStartingIntent`, is deprecated outright), so a
 // request there may need the app opened first.
 
+@available(iOS 16.0, macOS 13.0, *)
 extension KumoneIntentError: CustomLocalizedStringResourceConvertible {
-    var localizedStringResource: LocalizedStringResource { spokenMessage }
+    var localizedStringResource: LocalizedStringResource { LocalizedStringResource(stringLiteral: spokenMessage) }
 }
 
 // MARK: - Playing something
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct PlaySongIntent: AppIntent {
     public static let title: LocalizedStringResource = "播放歌曲"
     public static let description = IntentDescription("在 Kumone 中搜索一首歌并播放最匹配的结果。")
@@ -43,6 +45,7 @@ public struct PlaySongIntent: AppIntent {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct PlayDailyRecommendationsIntent: AppIntent {
     public static let title: LocalizedStringResource = "播放每日推荐"
     public static let description = IntentDescription("在 Kumone 中播放今天的每日推荐。")
@@ -57,6 +60,7 @@ public struct PlayDailyRecommendationsIntent: AppIntent {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct PlayLikedSongsIntent: AppIntent {
     public static let title: LocalizedStringResource = "播放我喜欢的音乐"
     public static let description = IntentDescription("在 Kumone 中播放「我喜欢的音乐」歌单。")
@@ -71,6 +75,7 @@ public struct PlayLikedSongsIntent: AppIntent {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct PlayPersonalFMIntent: AppIntent {
     public static let title: LocalizedStringResource = "播放私人漫游"
     public static let description = IntentDescription("在 Kumone 中开始私人漫游（私人 FM）。")
@@ -85,6 +90,7 @@ public struct PlayPersonalFMIntent: AppIntent {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct PlayPlaylistIntent: AppIntent {
     public static let title: LocalizedStringResource = "播放歌单"
     public static let description = IntentDescription("在 Kumone 中播放你创建或收藏的歌单。")
@@ -123,6 +129,7 @@ extension PlayPlaylistIntent: AudioPlaybackIntent {}
 
 // MARK: - Transport
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct PausePlaybackIntent: AppIntent {
     public static let title: LocalizedStringResource = "暂停播放"
     public static let description = IntentDescription("暂停 Kumone 正在播放的音乐。")
@@ -137,6 +144,7 @@ public struct PausePlaybackIntent: AppIntent {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct ResumePlaybackIntent: AppIntent {
     public static let title: LocalizedStringResource = "继续播放"
     public static let description = IntentDescription("从暂停的地方继续播放。")
@@ -151,6 +159,7 @@ public struct ResumePlaybackIntent: AppIntent {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct NextTrackIntent: AppIntent {
     public static let title: LocalizedStringResource = "下一首"
     public static let description = IntentDescription("跳到下一首歌。")
@@ -165,6 +174,7 @@ public struct NextTrackIntent: AppIntent {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct PreviousTrackIntent: AppIntent {
     public static let title: LocalizedStringResource = "上一首"
     public static let description = IntentDescription("回到上一首歌。")
@@ -188,6 +198,7 @@ extension PreviousTrackIntent: AudioPlaybackIntent {}
 
 // MARK: - Library
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct LikeCurrentSongIntent: AppIntent {
     public static let title: LocalizedStringResource = "喜欢当前歌曲"
     public static let description = IntentDescription("把正在播放的歌加入「我喜欢的音乐」。")

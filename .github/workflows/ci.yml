@@ -2,6 +2,13 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: [compat/ios-15]
+    paths:
+      - Sources/Kumone/Core/Player/AudioSourceProvider.swift
+      - Sources/Kumone/Core/Player/PlayerServiceIOS.swift
+      - Tests/KumoneCoreTests/AudioSourceDurationValidatorTests.swift
+      - .github/workflows/ci.yml
   workflow_dispatch:
 
 permissions:
@@ -15,7 +22,7 @@ jobs:
   # Tests and the app bundle run as separate jobs so their ~6 and ~9 minute
   # builds overlap instead of adding up.
   build-and-test:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -29,7 +36,7 @@ jobs:
         run: swift test --skip-build
 
   app:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -51,6 +58,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Verify iOS 15 deployment target
+        run: |
+          TARGETS="$(xcodebuild -workspace ios/KumoneIOS.xcworkspace -scheme KumoneIOS \
+            -configuration Debug -showBuildSettings -json 2>/dev/null \
+            | jq -r '.[] | select(.target == "KumoneIOS") | .buildSettings.IPHONEOS_DEPLOYMENT_TARGET' \
+            | sort -u)"
+          echo "KumoneIOS app deployment target: $TARGETS"
+          test "$TARGETS" = "15.0"
+
       - name: Build iOS app (simulator, unsigned)
         run: |
           xcodebuild -workspace ios/KumoneIOS.xcworkspace -scheme KumoneIOS \
@@ -58,3 +74,42 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/ios-dd" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             build
+
+      # Compile the iOS-only Swift package test target as well as the UI tests.
+      # The app build above does not compile tests from KumoneIOSPackage.
+      - name: Build iOS test targets (simulator, unsigned)
+        run: |
+          xcodebuild -workspace ios/KumoneIOS.xcworkspace -scheme KumoneIOS \
+            -testPlan KumoneIOS -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-test-dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build-for-testing
+
+      # AppIntents.framework does not exist on iOS 15. Check the linked
+      # executable, not just the project setting, so a strong link cannot
+      # silently reintroduce an iOS 15 launch-time dyld failure.
+      - name: Verify App Intents is weak-linked
+        run: |
+          APP_BUNDLE="$RUNNER_TEMP/ios-dd/Build/Products/Debug-iphonesimulator/KumoneIOS.app"
+          APP_EXECUTABLE="$APP_BUNDLE/KumoneIOS"
+          APP_DEBUG_DYLIB="$APP_BUNDLE/KumoneIOS.debug.dylib"
+
+          # Xcode 27 links Debug app code into a companion debug dylib and
+          # leaves a small launcher at the bundle's executable path. Inspect
+          # both images when present; the framework load command lives in the
+          # debug dylib, not the launcher. Older Xcode versions link it into
+          # the executable directly.
+          LINKED_IMAGES=("$APP_EXECUTABLE")
+          if [[ -f "$APP_DEBUG_DYLIB" ]]; then
+            LINKED_IMAGES+=("$APP_DEBUG_DYLIB")
+          fi
+
+          otool -l "${LINKED_IMAGES[@]}" | awk '
+            $1 == "cmd" { command = $2 }
+            $1 == "name" && $2 ~ /AppIntents.framework/ {
+              if (command == "LC_LOAD_WEAK_DYLIB") weak = 1
+              if (command == "LC_LOAD_DYLIB") strong = 1
+            }
+            END { exit !(weak && !strong) }
+          '
