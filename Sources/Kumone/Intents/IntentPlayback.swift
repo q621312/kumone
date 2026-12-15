@@ -16,7 +16,7 @@ enum KumoneIntentError: Error, Equatable {
 
     /// The message Siri speaks. Keys live in Localizable.strings like every
     /// other string in the app.
-    var spokenMessage: LocalizedStringResource {
+    var spokenMessage: String {
         switch self {
         case .setupRequired: return "请先打开 Kumone 完成首次设置。"
         case .notLoggedIn: return "你还没有登录 Kumone，请先打开 App 登录。"
@@ -44,7 +44,7 @@ enum KumoneIntentError: Error, Equatable {
 }
 
 extension KumoneIntentError: LocalizedError {
-    var errorDescription: String? { String(localized: spokenMessage) }
+    var errorDescription: String? { spokenMessage }
 }
 
 /// What the intents do, kept apart from the `AppIntent` declarations so the
