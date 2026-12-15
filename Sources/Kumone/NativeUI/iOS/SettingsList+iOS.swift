@@ -471,7 +471,7 @@ final class SettingsMenuCell: UICollectionViewListCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
         button.showsMenuAsPrimaryAction = true
-        button.contentHorizontalAlignment = .trailing
+        button.contentHorizontalAlignment = .right
         button.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
     }
 
@@ -526,9 +526,8 @@ final class SettingsMenuButtonCell: UICollectionViewListCell {
     override init(frame: CGRect) {
         super.init(frame: frame)
         button.showsMenuAsPrimaryAction = true
-        button.configurationUpdateHandler = { [weak self] button in
-            self?.isHighlighted = button.isHighlighted || button.isSelected
-        }
+        button.addTarget(self, action: #selector(menuButtonTouchDown), for: .touchDown)
+        button.addTarget(self, action: #selector(menuButtonTouchEnded), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         // On the cell itself: setting a content configuration swaps out
         // `contentView`, which would take the button with it.
         addPinnedSubview(button)
@@ -550,6 +549,14 @@ final class SettingsMenuButtonCell: UICollectionViewListCell {
     override func layoutSubviews() {
         super.layoutSubviews()
         bringSubviewToFront(button)
+    }
+
+    @objc private func menuButtonTouchDown() {
+        isHighlighted = true
+    }
+
+    @objc private func menuButtonTouchEnded() {
+        isHighlighted = false
     }
 
     // The button, not the cell (a list cell is an element of its own), is
