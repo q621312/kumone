@@ -3,6 +3,7 @@ import AppIntents
 
 /// One of the signed-in account's playlists, as Siri and Shortcuts see it:
 /// "用 Kumone 播放歌单晨跑" resolves 晨跑 through `PlaylistEntityQuery`.
+@available(iOS 16.0, macOS 13.0, *)
 public struct PlaylistEntity: AppEntity {
     public static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "歌单")
     public static let defaultQuery = PlaylistEntityQuery()
@@ -22,6 +23,7 @@ public struct PlaylistEntity: AppEntity {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 public struct PlaylistEntityQuery: EntityStringQuery {
     public init() {}
 
