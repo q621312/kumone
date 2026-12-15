@@ -312,9 +312,10 @@ final class SongCommentsViewController: UIViewController, UISheetPresentationCon
     private func updateToastVisibility() {
         guard style == .sheet else { return }
         let detent = sheetPresentationController?.selectedDetentIdentifier
+        // On iOS 15 the selected detent is set to .medium before presentation.
+        // If UIKit has not reported it yet, compact-width sheets start at .medium.
         toastOverlay.isHidden = detent == .medium
-            || (detent == nil && sheetPresentationController?.detents.first?.identifier == .medium
-                && traitCollection.horizontalSizeClass == .compact)
+            || (detent == nil && traitCollection.horizontalSizeClass == .compact)
     }
 
     func sheetPresentationControllerDidChangeSelectedDetentIdentifier(_ controller: UISheetPresentationController) {
