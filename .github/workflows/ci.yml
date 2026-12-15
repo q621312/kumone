@@ -51,6 +51,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Verify iOS 15 deployment target
+        run: |
+          TARGET="$(xcodebuild -workspace ios/KumoneIOS.xcworkspace -scheme KumoneIOS \
+            -configuration Debug -showBuildSettings 2>/dev/null \
+            | awk '/IPHONEOS_DEPLOYMENT_TARGET =/ { print $3; exit }')"
+          echo "iOS deployment target: $TARGET"
+          test "$TARGET" = "15.0"
+
       - name: Build iOS app (simulator, unsigned)
         run: |
           xcodebuild -workspace ios/KumoneIOS.xcworkspace -scheme KumoneIOS \
