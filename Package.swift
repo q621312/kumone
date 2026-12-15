@@ -95,7 +95,7 @@ let package = Package(
             path: "Sources/KumoneObjC"
         ),
         // Lock-free parameter exchange between SwiftUI and the iOS real-time
-        // audio tap. C11 atomics back-deploy to iOS 16 without another package.
+        // audio tap, implemented with the platform C11 atomic primitives.
         .target(
             name: "KumoneAudioDSP",
             path: "Sources/KumoneAudioDSP",
