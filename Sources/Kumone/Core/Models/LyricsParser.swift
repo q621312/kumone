@@ -67,13 +67,13 @@ enum LyricsParser {
     // Foundation regular expressions are available on iOS 15; Swift Regex
     // literals and their match-output APIs require iOS 16.
     private static let lrcTimeTag = try! NSRegularExpression(
-        pattern: #"\\[(\\d+):(\\d+)(?:[.:](\\d+))?\\]"#
+        pattern: #"\[(\d+):(\d+)(?:[.:](\d+))?\]"#
     )
     private static let yrcLineTag = try! NSRegularExpression(
-        pattern: #"^\\[(\\d+),(\\d+)\\]"#
+        pattern: #"^\[(\d+),(\d+)\]"#
     )
     private static let yrcWordTag = try! NSRegularExpression(
-        pattern: #"\\((\\d+),(\\d+),\\d+\\)([^()]*)"#
+        pattern: #"\((\d+),(\d+),\d+\)([^(]*)"#
     )
 
     /// Parses an LRC body into (time, text) pairs. Handles multiple timestamps
@@ -128,7 +128,7 @@ enum LyricsParser {
                       let durationRange = Range(match.range(at: 2), in: line),
                       let pieceRange = Range(match.range(at: 3), in: line) else { continue }
                 let piece = String(line[pieceRange])
-                if piece.allSatisfy(\\.isWhitespace) {
+                if piece.allSatisfy(\.isWhitespace) {
                     if let last = words.indices.last {
                         words[last] = words[last].replacingText(words[last].text + piece)
                     }
