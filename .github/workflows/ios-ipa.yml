@@ -6,6 +6,7 @@ on:
     branches: [compat/ios-15]
     paths:
       - .github/workflows/ios-ipa.yml
+      - Sources/Kumone/NativeUI/iOS/SettingsList+iOS.swift
 
 permissions:
   contents: read
