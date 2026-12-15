@@ -14,7 +14,7 @@ import AppIntents
 
 @available(iOS 16.0, macOS 13.0, *)
 extension KumoneIntentError: CustomLocalizedStringResourceConvertible {
-    var localizedStringResource: LocalizedStringResource { spokenMessage }
+    var localizedStringResource: LocalizedStringResource { LocalizedStringResource(stringLiteral: spokenMessage) }
 }
 
 // MARK: - Playing something
