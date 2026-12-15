@@ -428,10 +428,24 @@ final class TrackListController: UIViewController, UICollectionViewDelegate {
         play(track)
     }
 
+    // iOS 13–15 delegate callback. The plural `ForItemsAt` variant below
+    // is an iOS 16 API; implementing it alone silently disables long-press
+    // menus on our iOS 15 deployment target.
+    func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath,
+                        point: CGPoint) -> UIContextMenuConfiguration? {
+        menuConfiguration(at: indexPath)
+    }
+
+    // iOS 16+: retain the multi-item callback for newer systems.
+    @available(iOS 16.0, *)
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
-        guard !isSelecting, isInteractionEnabled, let indexPath = indexPaths.first,
-              let track = track(at: indexPath) else { return nil }
+        guard let indexPath = indexPaths.first else { return nil }
+        return menuConfiguration(at: indexPath)
+    }
+
+    private func menuConfiguration(at indexPath: IndexPath) -> UIContextMenuConfiguration? {
+        guard !isSelecting, isInteractionEnabled, let track = track(at: indexPath) else { return nil }
         let context = menuContext(anchor: indexPath)
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
             UIMenu(trackEntries: TrackMenuBuilder.entries(for: [track], context: context))
