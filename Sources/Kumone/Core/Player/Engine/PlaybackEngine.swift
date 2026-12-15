@@ -3,7 +3,6 @@ import AudioToolbox
 import AVFoundation
 import Foundation
 import KumoneObjC
-import os
 
 /// 引擎实际怎么把一次接歌放出来的。
 ///
