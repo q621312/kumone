@@ -314,9 +314,9 @@ extension Audition {
                                        config: queueConfig, plannerConfig: plannerConfig)
         }
         func milliseconds(_ body: () -> Void) -> Double {
-            let start = ContinuousClock.now
+            let start = ProcessInfo.processInfo.systemUptime
             body()
-            return (ContinuousClock.now - start).milliseconds
+            return (ProcessInfo.processInfo.systemUptime - start) * 1_000
         }
 
         // One rank: the whole pool scored against one outgoing track.
