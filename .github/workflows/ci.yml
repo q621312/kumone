@@ -15,7 +15,7 @@ jobs:
   # Tests and the app bundle run as separate jobs so their ~6 and ~9 minute
   # builds overlap instead of adding up.
   build-and-test:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -29,7 +29,7 @@ jobs:
         run: swift test --skip-build
 
   app:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
