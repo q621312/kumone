@@ -447,7 +447,15 @@ final class SettingsToggleCell: UICollectionViewListCell {
             .customView(configuration: .init(customView: toggle, placement: .trailing(), reservedLayoutWidth: .actual)),
         ]
         if let tap = row.tapAction {
-            accessories.insert(.detail(displayed: .always, actionHandler: tap), at: 0)
+            // UICellAccessory.detail(actionHandler:) requires iOS 15.4.
+            // A native info button provides the same action on iOS 15.0–15.3.
+            let infoButton = UIButton(type: .infoLight)
+            infoButton.accessibilityLabel = "More information"
+            infoButton.addAction(UIAction { _ in tap() }, for: .touchUpInside)
+            accessories.insert(
+                .customView(configuration: .init(customView: infoButton, placement: .leading(), reservedLayoutWidth: .actual)),
+                at: 0
+            )
         }
         if row.reorderable { accessories.append(.reorder(displayed: .always)) }
         self.accessories = accessories
