@@ -57,7 +57,7 @@ struct SearchSuggestionsTests {
 
     @Test func debouncesTypingIntoOneLookup() async throws {
         var asked: [String] = []
-        let model = SearchSuggestionsModel(debounce: .milliseconds(50)) { query in
+        let model = SearchSuggestionsModel(debounce: 0.05) { query in
             asked.append(query)
             return SearchSuggestions(keywords: [query + "!"])
         }
