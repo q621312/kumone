@@ -17,6 +17,7 @@ import KumoneCore
 /// module. SwiftPM compiles it into the macOS executable (this target), and
 /// `ios/project.yml` adds the same file to the iOS app target. The intents
 /// it names are public types in KumoneCore (`Sources/Kumone/Intents`).
+@available(iOS 17.0, macOS 14.0, *)
 struct KumoneAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
