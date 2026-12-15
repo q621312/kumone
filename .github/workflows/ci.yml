@@ -68,6 +68,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             build
 
+      # Compile the iOS-only Swift package test target as well as the UI tests.
+      # The app build above does not compile tests from KumoneIOSPackage.
+      - name: Build iOS test targets (simulator, unsigned)
+        run: |
+          xcodebuild -workspace ios/KumoneIOS.xcworkspace -scheme KumoneIOS \
+            -testPlan KumoneIOS -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-test-dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build-for-testing
+
       # AppIntents.framework does not exist on iOS 15. Check the linked
       # executable, not just the project setting, so a strong link cannot
       # silently reintroduce an iOS 15 launch-time dyld failure.
