@@ -53,11 +53,11 @@ jobs:
 
       - name: Verify iOS 15 deployment target
         run: |
-          TARGET="$(xcodebuild -workspace ios/KumoneIOS.xcworkspace -scheme KumoneIOS \
+          TARGETS="$(xcodebuild -workspace ios/KumoneIOS.xcworkspace -scheme KumoneIOS \
             -configuration Debug -showBuildSettings 2>/dev/null \
-            | awk '/IPHONEOS_DEPLOYMENT_TARGET =/ { print $3; exit }')"
-          echo "iOS deployment target: $TARGET"
-          test "$TARGET" = "15.0"
+            | awk '/IPHONEOS_DEPLOYMENT_TARGET =/ { print $3 }' | sort -u)"
+          echo "iOS deployment targets: $TARGETS"
+          test "$TARGETS" = "15.0"
 
       - name: Build iOS app (simulator, unsigned)
         run: |
@@ -66,3 +66,18 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/ios-dd" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             build
+
+      # AppIntents.framework does not exist on iOS 15. Check the linked
+      # executable, not just the project setting, so a strong link cannot
+      # silently reintroduce an iOS 15 launch-time dyld failure.
+      - name: Verify App Intents is weak-linked
+        run: |
+          APP_EXECUTABLE="$RUNNER_TEMP/ios-dd/Build/Products/Debug-iphonesimulator/KumoneIOS.app/KumoneIOS"
+          otool -l "$APP_EXECUTABLE" | awk '
+            $1 == "cmd" { command = $2 }
+            $1 == "name" && $2 ~ /AppIntents.framework/ {
+              if (command == "LC_LOAD_WEAK_DYLIB") weak = 1
+              if (command == "LC_LOAD_DYLIB") strong = 1
+            }
+            END { exit !(weak && !strong) }
+          '
