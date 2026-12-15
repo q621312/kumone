@@ -1294,6 +1294,23 @@ final class PlayerService: ObservableObject {
     /// The song is playing for real: the failure streak is over.
     private func itemBecameReady(generation: Int) {
         guard generation == resolveGeneration else { return }
+
+        // A provider can return a valid URL that contains only a preview.
+        // Reject it before it is treated as a successful source or cached,
+        // then let the normal provider fallback try the next enabled source.
+        if let sourceID = currentUnblockSourceID,
+           let track = currentTrack,
+           AudioSourceDurationValidator.isLikelyPreview(
+               expectedDurationMS: track.durationMS,
+               actualDurationSeconds: engine.currentItem?.duration.seconds ?? .nan
+           ) {
+            Self.resolveLog.error(
+                "Rejecting preview-length source \(sourceID.rawValue, privacy: .public) for track \(track.id)"
+            )
+            handleUnblockItemFailure(track: track, generation: generation, sourceID: sourceID)
+            return
+        }
+
         consecutiveFailures = 0
     }
 

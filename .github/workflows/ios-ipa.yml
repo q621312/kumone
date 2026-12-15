@@ -8,6 +8,8 @@ on:
       - .github/workflows/ios-ipa.yml
       - Sources/Kumone/NativeUI/iOS/SettingsList+iOS.swift
       - Sources/Kumone/NativeUI/iOS/TrackList+iOS.swift
+      - Sources/Kumone/Core/Player/PlayerServiceIOS.swift
+      - Sources/Kumone/Core/Player/AudioSourceProvider.swift
 
 permissions:
   contents: read

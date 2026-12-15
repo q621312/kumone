@@ -2,6 +2,13 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: [compat/ios-15]
+    paths:
+      - Sources/Kumone/Core/Player/AudioSourceProvider.swift
+      - Sources/Kumone/Core/Player/PlayerServiceIOS.swift
+      - Tests/KumoneCoreTests/AudioSourceDurationValidatorTests.swift
+      - .github/workflows/ci.yml
   workflow_dispatch:
 
 permissions:
