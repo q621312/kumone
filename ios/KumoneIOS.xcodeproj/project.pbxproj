@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A15A00000000000000000001 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A15A00000000000000000002 /* AppIntents.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		37A7A8CCC1891436A0367530 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = AFE2C8AFE097D6A514E82AA7 /* Localizable.strings */; };
 		3D2B7C1DE70936C11AC7AA28 /* KumoneAppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E8E9269B400B1C5D2A037E /* KumoneAppShortcuts.swift */; };
 		608AB4FA2FDBF9836C07A710 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 2D0248A5139E382C790F3FFA /* AppShortcuts.strings */; };
@@ -28,6 +29,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A15A00000000000000000002 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		0646F456C7BF38C0A8ED880E /* KumoneIOSUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KumoneIOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		07C790DFE6D836026CD01D00 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		1E04E1B88D02E80377A46D7F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -52,6 +54,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A15A00000000000000000001 /* AppIntents.framework in Frameworks */,
 				912D4F61C71BE306BABD494B /* KumoneIOSFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -70,6 +73,7 @@
 		407A4760CEE331B6B395DECF = {
 			isa = PBXGroup;
 			children = (
+				A15A00000000000000000002 /* AppIntents.framework */,
 				4E1CC50B92220A5917A760E8 /* Config */,
 				D2EA317EE0F2CE5733D0B170 /* kumone */,
 				9C2BFF3109E01BC79A4469A4 /* KumoneIOS */,
