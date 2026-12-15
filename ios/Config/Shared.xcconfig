@@ -21,6 +21,10 @@ CODE_SIGN_STYLE = Automatic
 // ==========================================
 IPHONEOS_DEPLOYMENT_TARGET = 15.0
 
+// Xcode 15.3+ has a deployment-aware App Intents metadata issue when the
+// minimum target is iOS 15 or earlier. Keep intent metadata processing compatible.
+ENABLE_APPINTENTS_DEPLOYMENT_AWARE_PROCESSING = NO
+
 // (1 == iPhone, 2 == iPad)
 TARGETED_DEVICE_FAMILY = 1,2 
 
